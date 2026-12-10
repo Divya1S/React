@@ -34,7 +34,7 @@ import React from 'react'
 
 
 createRoot(document.getElementById('root')).render(
-    // <App/>
+    <App/>
     // <MyApp />
     // anotherElement
     // reactElement

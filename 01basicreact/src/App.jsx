@@ -1,4 +1,5 @@
 import Chai from "./Chai"
+import Curly from "./Curly"
 
 function App() {
 
@@ -9,6 +10,7 @@ function App() {
     <Chai/>
     <h1>Practicing React | {username}</h1>
     <p>Test Para</p>
+    <Curly/>
     </>
   )
 }
