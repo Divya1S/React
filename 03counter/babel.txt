@@ -1,0 +1,134 @@
+What is Babel in React.js?
+Let's understand Babel from the very beginning, with simple examples.
+
+1. What is Babel?
+1. What is Babel?
+Babel is a JavaScript compiler (often called a transpiler) that converts modern JavaScript and JSX code into JavaScript that browsers can understand.
+
+In simple words:
+We write code using modern JavaScript features and React JSX. Babel transforms that code into regular JavaScript that can be executed by the browser.
+
+Think of Babel as a translator between the code we write and the code the browser needs.
+
+Code written by the developer (Modern JavaScript + JSX) => Babel transforms the code => JavaScript understood by the browser(Transformed JavaScript)
+
+2. Why do we need Babel in React?
+There are two important reasons.
+Reason 1: Browsers do not directly understand JSX.
+Consider this React code:
+function App() {
+  return (
+    <div>
+      <h1>Hello World</h1>
+    </div>
+  );
+}
+
+This syntax is called JSX.
+JSX looks similar to HTML, but it is actually a syntax extension for JavaScript.
+Browsers cannot directly execute JSX. It must first be transformed into regular JavaScript.
+That is where Babel helps.
+
+Reason 2: Different browsers support different JavaScript features.
+
+For example, modern JavaScript has features such as:
+- Arrow functions.
+- Optional chaining (?.).
+- Nullish coalescing (??).
+- Template literals.
+- Other modern JavaScript syntax.
+Older browsers might not understand some of these features.
+
+Babel can transform many modern JavaScript syntax features into older equivalent syntax, depending on the browser compatibility settings.
+
+For example:
+Modern JavaScript:
+const greet = (name) => {
+  console.log("Hello " + name);
+};
+
+Transformed JavaScript:
+var greet = function(name) {
+  console.log("Hello " + name);
+};
+
+Both versions perform the same task.
+Important: Babel transforms JavaScript syntax. It does not automatically provide every missing browser API. For example, transforming syntax alone does not make an unsupported Promise or Array.includes() implementation available. Polyfills may be needed for those.
+
+3. What exactly does Babel do in React?
+There are three important things to understand.
+A. JSX transformation
+This is one of Babel's most important jobs in React.
+
+Consider:
+const element = <h1>Hello React</h1>;
+Babel transforms JSX into JavaScript function calls.
+
+With the classic JSX runtime, the output is approximately:
+const element = React.createElement(
+  "h1",
+  null,
+  "Hello React"
+);
+
+Let's understand this:
+React.createElement(
+  "h1",
+  null,
+  "Hello React"
+);
+
+Part	Meaning
+"h1": 	The HTML element we want to create
+null:   No additional props or attributes
+"Hello React": The content inside the element
+
+In other words, Babel converts JSX into JavaScript instructions that React can use to create React elements.
+
+B. Modern JavaScript transformation
+Babel can convert modern JavaScript syntax into syntax supported by older environments.
+
+For example:
+const name = "Divya";
+
+const greet = () => {
+  console.log(name);
+};
+
+Can be transformed into:
+var name = "Divya";
+
+var greet = function() {
+  console.log(name);
+};
+
+This helps improve compatibility with different JavaScript environments.
+
+4. How does Babel work with React?
+Let's understand the complete workflow.
+
+1. You write React code (App.jsx) => 
+
+2. A build tool invokes a code transformer =>
+For example, Babel or another JSX transformer
+
+3. JSX and JavaScript syntax are transformed =>
+The output is JavaScript, not JSX.
+
+4. The browser executes the JavaScript
+React can then render the application.
+
+One important detail: Babel does not necessarily perform this work alone. A build tool such as Webpack or Vite coordinates the development/build process and can invoke Babel or another transformer.
+
+Terminologies:
+Technology	Main responsibility
+React	Helps us build user interfaces using components
+Babel	Transforms JavaScript and JSX code
+Vite	Provides development server and build tooling
+Webpack	Bundles application files and manages build processes
+
+An easy way to remember:
+- React: Build the UI.
+- Babel: Transform the code.
+- Vite / Webpack: Manage the development and build process.
+Also, modern build tools do not always use Babel. For example, Vite has used different transformation technologies across its versions and configurations.
