@@ -1,0 +1,331 @@
+https://chatgpt.com/c/6b1b7d17-eb84-83e8-994d-15fbac261488
+https://github.com/acdlite/react-fiber-architecture
+
+Virtual DOM, Reconciliation, Fibre
+
+Virtual DOM in React
+1. What is the Virtual DOM?
+The Virtual DOM is an in-memory representation of the UI that React maintains.
+
+It is a lightweight description of what the UI should look like. React uses this representation to determine what needs to change in the actual browser DOM.
+
+Let's understand this with an example.
+
+Suppose you have this React component:
+function App() {
+  return (
+    <div>
+      <h1>Hello React</h1>
+      <p>Learning Virtual DOM</p>
+    </div>
+  );
+}
+
+React creates an in-memory representation of this UI, conceptually similar to this:
+Important: The Virtual DOM is not the actual browser DOM. It is a JavaScript-based representation maintained in memory.
+
+2. Why does React use the Virtual DOM?
+Imagine you have an application with 100 elements.
+
+Now suppose you update just one element, such as a counter.
+
+Without an efficient update mechanism, you might end up doing unnecessary work on many parts of the UI.
+
+React provides a declarative programming model.
+
+This means:
+
+You tell React what the UI should look like, and React determines how to update the actual UI.
+
+You don't need to manually tell React:
+- Find this particular DOM element.
+- Change its text.
+- Update its attributes.
+- Insert or remove elements.
+React handles the necessary updates.
+
+The architecture document explains that React lets developers think as though the entire application is re-rendered whenever data changes, while internally using optimizations to avoid unnecessarily updating everything.
+
+Remember:
+Thinking that the entire application gets re-rendered does not mean React destroys and recreates the entire browser DOM every time.
+
+3. What is Reconciliation?
+This is one of the most important concepts in the document.
+
+Reconciliation is the algorithm React uses to compare one UI tree with another and determine which parts need to change.
+
+Let's understand it step by step.
+Suppose initially your application displays:
+function App() {
+  return (
+    <div>
+      <h1>Hello</h1>
+      <p>Count: 0</p>
+    </div>
+  );
+}
+
+The Virtual DOM conceptually represents:
+Now suppose the counter changes from 0 to 1.
+The component returns a new UI description:
+function App() {
+  return (
+    <div>
+      <h1>Hello</h1>
+      <p>Count: 1</p>
+    </div>
+  );
+}
+
+React generates a new tree.
+React compares the previous tree with the new tree.
+It determines:
+- The div is still present.
+- The h1 is still present and its content is unchanged.
+- The p is still present, but its text has changed.
+Therefore, React only needs to update the paragraph's text in the actual browser DOM.
+
+This comparison process is what the article calls reconciliation.
+
+4. What is Diffing?
+Diffing is the comparison of the previous Virtual DOM tree with the newly generated Virtual DOM tree.
+Its purpose is to identify the differences between the two trees.
+For example:
+Previous tree	New tree	   Result
+h1: Hello	    h1: Hello	   No change
+p: Count 0	  p: Count 1	 Update text
+button	      button	     No change
+
+Remember the difference:
+- Virtual DOM: The in-memory representation of the UI.
+- Diffing: The comparison of two UI trees.
+- Reconciliation: The process of determining what changes are necessary based on the comparison and other rules.
+
+The React Fiber document describes reconciliation as the algorithm behind what is popularly understood as the Virtual DOM.
+
+5. Important rules React uses during Diffing
+The architecture document mentions two particularly important rules.
+
+Rule 1: Different component types
+
+React assumes that different component types will generate substantially different trees.
+
+For example:
+// Previous UI
+<div>
+  <p>Hello</p>
+</div>
+
+// New UI
+<section>
+  <p>Hello</p>
+</section>
+
+Here the parent type changes from div to section.
+React does not try to match the old subtree with the new subtree element by element. It replaces the old tree with the new one.
+This can also mean that component state inside the replaced subtree is lost.
+
+Rule 2: Keys in lists
+
+React uses keys to identify elements in lists during reconciliation.
+
+Example:
+const users = [
+  { id: 1, name: "Divya" },
+  { id: 2, name: "Pooja" },
+  { id: 3, name: "Bulbul"}
+];
+
+function App() {
+  return (
+    <ul>
+      {users.map((user) => (
+        <li key={user.id}>
+        {user.name}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+Why are keys important?
+
+Imagine you insert a new user at the beginning of the list.
+
+Without stable keys, React can have difficulty identifying which existing list items correspond to which new items.
+
+With stable keys, React can identify individual items and determine which ones were added, removed, or moved.
+
+The document states that keys should be:
+- Stable
+- Predictable
+- Unique
+
+6. Reconciliation vs Rendering
+This is another very important section of the document.
+
+React separates two responsibilities:
+1. Reconciliation
+2. Rendering
+They are not the same thing.
+Reconciliation	            Rendering
+Figures out what changed.	  Applies the necessary changes to the target UI.
+Compares UI trees.	        Performs actual platform-specific operations.
+Handled by the reconciler.	Handled by the renderer.
+
+Let's understand with an example.
+
+Suppose you change a paragraph from:
+<p>Hello</p>
+to:
+<p>Hello World</p>
+
+Reconciliation: Determines that the paragraph's text needs to change.
+Rendering: The React DOM renderer updates the actual browser DOM.
+
+Why did React separate these two?
+Because React is not limited to browser DOM.
+It can also render interfaces to other platforms, such as native iOS and Android views through React Native.
+
+This explains why the term Virtual DOM can be misleading: React's reconciliation system is not exclusively tied to the browser DOM.
+The same reconciler can work with different renderers.
+
+7. What is Scheduling in React?
+Scheduling means deciding when particular work should be performed.
+
+Consider an application where two things happen simultaneously:
+- A user clicks a button, causing an animation.
+- New data arrives from an API and needs to be displayed.
+Should both updates always receive equal priority?
+
+No.
+
+The animation caused by a user's interaction may need to be handled quickly to maintain a smooth experience.
+
+The incoming background data update may be less urgent.
+
+The document highlights three important ideas:
+1. Not every update needs to happen immediately.
+
+Sometimes immediately processing every update is wasteful and can cause dropped frames.
+
+2. Different updates can have different priorities.
+
+User interactions and animations may deserve higher priority than background updates.
+
+3. React uses a pull-based approach.
+
+Let's understand this distinction.
+- Push approach: Work is performed as soon as new data becomes available.
+- Pull approach: The framework determines when particular work should be performed.
+React's architecture aims to let React decide which computations are important and when they should happen.
+
+For example, rendering work related to content that is offscreen might be delayed.
+
+8. What is React Fiber?
+Now we come to the main reason this GitHub repository exists.
+
+React Fiber is a reimplementation of React's core reconciliation algorithm.
+
+Its main goal is to make rendering work incremental.
+
+Incremental rendering means breaking large rendering tasks into smaller units of work instead of treating all the work as one uninterrupted task.
+
+Why is this useful?
+
+Imagine React needs to process 1,000 components.
+
+If all rendering work is performed without interruption, it can delay other important work and make the interface feel unresponsive.
+
+Fiber introduces the ability to:
+1. Pause work and come back to it later.
+2. Assign priorities to different work.
+3. Reuse previously completed work.
+4. Abort work that is no longer needed.
+
+What is a Fiber?
+A Fiber represents one unit of work in React.
+
+It is a JavaScript object containing information about a component, its inputs, and its output.
+
+The document describes a Fiber as being conceptually similar to a virtual stack frame.
+
+Let's understand that analogy.
+
+Normally, when JavaScript executes nested functions, it uses a call stack.
+
+For example:
+function App() {
+  Header();
+  Content();
+}
+
+function Content() {
+  Footer();
+}
+
+The execution involves function calls and stack frames.
+
+But traditional synchronous stack execution does not easily allow React to pause at arbitrary points and resume individual units later.
+
+Fiber provides React with its own representation of work, allowing it to manage that work more flexibly.
+
+Important: A Fiber is not simply another name for a Virtual DOM node. The Virtual DOM describes the UI; Fiber is an internal unit-of-work representation used by React's reconciler.
+
+9. Important fields inside a Fiber
+The GitHub document explains several fields that belong to a Fiber object.
+
+These are useful to understand how React represents its work internally.
+Field	              Meaning
+type	              Describes the component associated with the Fiber.
+key	                Helps identify the component during reconciliation.
+child	              Points to the first child Fiber.
+sibling	            Points to the next sibling Fiber.
+return	            Points to the parent Fiber.
+pendingProps	      New props received by the Fiber.
+memoizedProps	      Props from the last completed render.
+pendingWorkPriority	Represents the priority of pending work.
+alternate	          Connects the current Fiber and its work-in-progress counterpart.
+output	            Represents the output produced by the Fiber.
+
+10. How does everything fit together?
+Imagine you click a counter button:
+import { useState } from "react";
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <h1>Counter: {count}</h1>
+
+      <button onClick={() => setCount(count + 1)}>
+        Increase
+      </button>
+    </div>
+  );
+}
+
+export default App;
+
+Here is the conceptual process:
+1. User clicks the button
+   
+   The state update is scheduled.
+2. React executes the component again
+   
+   The component produces a new description of the UI.
+3. Reconciliation
+   
+   React compares the previous and new UI descriptions.
+4. Fiber manages the work
+   
+   React represents and processes work using Fiber nodes, with support for scheduling and prioritization.
+5. Rendering / Commit
+   
+   The renderer applies the required changes to the actual browser DOM.
+6. Updated UI appears
+   
+   The counter now displays 1.
+
+This is a conceptual overview of the process, rather than a complete description of every internal implementation detail.
