@@ -1,0 +1,54 @@
+Notes: Password Generator
+
+How it works
+
+1. Moving the slider or ticking a checkbox updates state.
+2. useEffect sees the change and runs passwordGenerator().
+3. setPassword(pass) saves the new password, and the input shows it.
+
+The four hooks:
+useState:
+Stores values; changing one re-renders
+Used here for: length, checkboxes, password, copied
+
+useCallback:
+Keeps the same function between renders until a dependency changes
+Used here for: passwordGenerator, copy function
+
+useEffect:
+Runs code after a render
+Used here for: Generating the password, the 2-second timer
+
+useRef: Gives direct access to a DOM element without re-rendering
+Selecting the input's text
+
+Most important points
+
+Why useCallback matters here: passwordGenerator is a dependency of useEffect. Without useCallback, it would be a new function on every render, so the effect would run, set a new password, re-render and repeat endlessly.
+
+useCallback doesn't run the function. It only remembers it; useEffect runs it.
+
+Dependency array: [a, b] runs the effect on first load and when a or b changes, [] runs it only on first load, and no array runs it after every render.
+
+Cleanup: the function returned from useEffect cancels the old timer.
+
+(prev) => !prev: the safe way to toggle, because it uses the latest value.
+
+passwordRef.current?.select(): .current is the actual input, and ?. avoids a crash if it's null.
+
+Random character: Math.floor(Math.random() * str.length) gives an index from 0 to length - 1.
+
+Clipboard: writeText is asynchronous, so use await with try/catch. It only works on HTTPS or localhost.
+
+StrictMode: in development, effects run twice on first load. This is normal.
+
+Security: Math.random() is fine for practice, but real passwords should use crypto.getRandomValues().
+
+Final Notes:
+Built passwordGenerator with useCallback, useEffect and useRef, added copy to clipboard and notes
+
+- Generated random passwords with a length slider and options for numbers and characters
+- Used useCallback and useEffect to regenerate the password when an option changes
+- Used useRef to select the password text on copy
+- Added "Copied!" feedback that resets after 2 seconds
+- Added notes on the four hooks and dependency arrays
