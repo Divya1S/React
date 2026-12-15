@@ -1,0 +1,44 @@
+Lessons from the project:
+
+1. Custom hooks keep logic out of UI
+"useCurrencyInfo" fetches the data and 'App' only uses the result. A custom hook is a normal function whose name starts with 'use' and which can call other hooks
+
+2. One component can be reused with different props.
+"InputBox" is used for both "From" and "To"
+Only the props change, such as 'label', 'amount' and 'amountDisable'
+
+3. Data goes down, events go up.
+App owns the state and passes values down.
+
+4. In a controlled input, state decides what is shown 
+An input with value={amount} only changes when amount changes, so you need both value and onChange.
+
+5. Don't store what you can calculate 
+"convertedAmount" comes from 'amount' and 'rate', so it doesn't need useState.
+
+6. useEffect is for working with things outside React:
+I used it for the API and localStorage
+-The dependency array decides when it runs again: [currency] means "when the currency changes"
+
+-The cleanup function runs before the next effect, which lets you ignore old requests.
+
+7. Only JSX that is returned appears on the page.
+Your loading and error messages were above return, so they never showed.
+
+JS and HTML:
+8. API data arrives later
+The first render happens before the rates arrive. 
+Always plan for 3 cases:
+a. loading 
+b. error 
+c. success
+
+9. Input values are always text.
+Even type="number" gives you a string, so use Number() when you calculate. 
+
+Smaller things worth remembering:
+- "useId" creates a unique id to connect a label to its input.
+- "key" helps React track each item in a map() list.
+- "e.preventDefault()" stops a form from reloading the page.
+- "useState(() => ...)" runs the function only for the first render, which is useful for reading localStorage
+
