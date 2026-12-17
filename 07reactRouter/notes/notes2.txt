@@ -1,0 +1,56 @@
+Lessons from the project:
+
+1. Router setup
+- createBrowserRouter() creates the router from your routes.
+- <RouterProvider router={router}/> runs it in main.jsx.
+- Never wrap RouterProvider in BrowserRouter. An app can have only one router.
+
+2. Two ways to write routes (same result)
+- Objects: { path: 'about', element: <About/> }
+- JSX: createRoutesFromElements(<Route path='about' element={<About/>}/>)
+
+3. Layout route
+- The parent route '/' renders Layout: Header + Outlet + Footer.
+- Only the Outlet part changes when the URL changes.
+- path='' is the page shown at '/'. You can also write <Route index element={<Home/>}/>.
+
+4. Child paths join onto the parent path
+- 'user/:userid' inside '/' gives /user/100, not /about/user/100.
+- A URL that matches no route gives a 404 error.
+- path='*' catches every unknown URL, so use it for a "Page not found" page.
+
+5. Dynamic routes and useParams
+- ':userid' in the path matches any value.
+- const { userid } = useParams() reads it.
+- The name must match the route exactly (userid, not userId).
+- The value is always a string.
+
+6. The 'to' prop
+- to="/about" starts from the root.
+- to="about" (no slash) is relative to the current route.
+- Always give NavLink a 'to', or it points to the current page and always looks active.
+
+7. Loaders: fetch data before the page renders
+- loader={githubInfoLoader} on the Route fetches the data.
+- useLoaderData() reads it inside the component.
+- The loader starts when you click the link, not when you hover.
+- Loaders only work with routers like createBrowserRouter, not with <BrowserRouter>.
+
+8. useEffect vs loader
+- useEffect: render first, then fetch, then render again. Needs useState.
+- loader: fetch first, then render with the data ready. No useState needed.
+
+9. Handling errors
+- fetch() does not throw for 403, 404 or 500, so check response.ok yourself.
+- If a loader throws, the route's errorElement is shown.
+- Without an errorElement, React Router shows its default error screen.
+
+10. JSX is not HTML
+- class -> className, for -> htmlFor, stroke-width -> strokeWidth
+
+Easy way to remember:
+Link/NavLink = move between pages
+Outlet = where the child page appears
+useParams = read values from the URL
+loader + useLoaderData = fetch before render
+errorElement = what to show when something fails

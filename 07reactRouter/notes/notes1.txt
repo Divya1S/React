@@ -1,0 +1,229 @@
+1. What are Link and NavLink?
+import { Link, NavLink } from 'react-router-dom';
+Both Link and NavLink are components provided by React Router.
+Their main purpose is to help users navigate from one page to another in your React application without reloading the entire website.
+
+Think of a website with these pages:
+- Home
+- About
+- Contact
+- Products
+
+You need something that allows users to move between these pages. That's where Link and NavLink come in.
+
+2. What is Link?
+Link is used to navigate from one route to another.
+Example:
+
+import { Link } from 'react-router-dom';
+
+function Navbar() {
+    return (
+        <nav>
+            <Link to="/">Home</Link>
+            <Link to="/about">About</Link>
+            <Link to="/contact">Contact</Link>
+        </nav>
+    );
+}
+export default Navbar;
+
+Let's understand what's happening:
+<Link to="/about">About</Link>
+- Link creates a clickable navigation link.
+- to="/about" tells React Router where to navigate.
+- About is the text users see on the screen.
+
+When someone clicks About, the URL changes to /about, and React Router displays the component associated with that route.
+
+Remember: Link is basically React Router's version of an HTML anchor (<a>) designed for navigation inside your React application.
+
+3. What is NavLink?
+NavLink also helps you navigate between pages, just like Link.
+But it has one additional feature:
+It can detect whether the current URL matches its route and apply an active style.
+
+For example, imagine your navbar:
+My Website  Home About Contact
+Example: Home is currently active, so it has a different color.
+
+You can achieve this using NavLink:
+import { NavLink } from 'react-router-dom';
+
+function Navbar() {
+  return (
+    <nav>
+      <NavLink
+        to="/"
+        className={({ isActive }) =>
+          isActive ? "text-red-500" : "text-black"
+        }
+      >
+        Home
+      </NavLink>
+
+      <NavLink
+        to="/about"
+        className={({ isActive }) =>
+          isActive ? "text-red-500" : "text-black"
+        }
+      >
+        About
+      </NavLink>
+    </nav>
+  );
+}
+
+What is isActive?
+
+React Router provides isActive to tell you whether that particular NavLink matches the current route.
+- isActive === true: The link is active.
+- isActive === false: The link is not active.
+For example, when the current URL is /about, the About link gets the red color, while Home gets the black color.
+
+This is particularly useful for navigation bars, sidebars, and dashboards.
+
+4. Why do we use Link and NavLink instead of the HTML <a> tag?
+This is one of the most important concepts to understand.
+
+First, look at normal HTML navigation:
+<a href="/about">About</a>
+
+Now compare it with React Router:
+<Link to="/about">About</Link>
+
+They might look similar, but there is an important difference.
+
+Using an HTML <a> tag
+When you click:
+<a href="/about">About</a>
+
+The browser normally performs a full-page navigation.
+
+That means:
+1. The browser requests the new page.
+2. The current document is unloaded.
+3. The browser loads the new document.
+4. Your React application starts again.
+
+This can cause your in-memory React state to be lost.
+
+For example, imagine you have a counter:
+const [count, setCount] = useState(10);
+You increase it to 15 and then navigate using an ordinary <a> tag.
+The page reloads, so the counter initializes again at 10.
+
+Using React Router's <Link>
+When you click:
+<Link to="/about">About</Link>
+
+React Router handles the navigation on the client side.
+1. The URL changes.
+2. React Router identifies the matching route.
+3. The relevant React component gets rendered.
+4. The entire browser document does not reload.
+
+Your existing application state can remain intact when the navigation doesn't unmount the component holding that state.
+
+When should you use each one?
+Use
+Link
+When you want to navigate between pages without a full-page reload.
+Example: A button or text that takes users to the About page.
+
+Use
+NavLink
+When you want navigation links that also highlight the currently active page.
+Example: Navbar, sidebar, dashboard navigation.
+
+Use
+HTML anchor (a)
+When you want to navigate to an external website or a resource such as a PDF.
+Example: Google, YouTube, external documentation.
+
+Final takeaway to remember:
+- Link = Navigate between routes.
+- NavLink = Navigate between routes + know which route is currently active.
+- <a> = Normal browser navigation, generally with a full-page reload.
+
+What is Outlet component provided by React Router?
+Outlet is a component provided by React Router that is used for nested routes.
+Think of it as a placeholder where React Router displays the child route's component.
+
+1. Why do we use Outlet?
+Imagine your website has:
+- Dashboard
+- Profile
+- Settings
+You want the Dashboard layout (navbar, sidebar, etc.) to remain the same while only the main content changes.
+That's where Outlet comes in.
+
+2. Example
+App.jsx
+
+import { Routes, Route } from 'react-router-dom';
+import Dashboard from './Dashboard';
+import Profile from './Profile';
+import Settings from './Settings';
+
+function App() {
+    return (
+        <Routes>
+            <Route path="/dashboard" element={<Dashboard/>}>
+                <Route path="profile" element={<Profile/>} />
+                <Route path="settings" element={<Settings />} />
+            </Route>
+        </Routes>
+    );
+}
+
+export default App;
+
+Dashboard.jsx
+import { Outlet, Link } from 'react-router-dom';
+
+function Dashboard() {
+    return (
+        <div>
+            <h1>My Dashboard</h1>
+
+            <Link to="profile">Profile</Link>
+            <Link to="settings">Settings</Link>
+
+            <Outlet/>
+
+        </div>
+    )
+}
+export default Dashboard;
+
+How does it work?
+        Dashboard Layout
+My Dashboard · Profile · Settings
+             ↓
+    Outlet placeholder
+             ↓
+   Child route content
+Profile component OR Settings component   
+
+When you visit:
+URL: /dashboard/profile
+What appears inside Outlet?
+Profile component
+
+When you visit:
+URL: /dashboard/settings
+What appears inside Outlet?
+Settings component
+
+The Dashboard layout stays visible while the child component changes.
+
+4. Important points to remember
+- Outlet is mainly used for nested routing.
+- It acts as a placeholder for child routes.
+- The parent component remains displayed while child routes change.
+- You don't need to manually import and render every child component inside the parent.
+
+Easy way to remember:
+Route defines where a component should appear.
+Outlet defines where the nested child component should appear.
