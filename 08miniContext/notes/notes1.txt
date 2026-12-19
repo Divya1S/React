@@ -1,0 +1,217 @@
+What is Context API in React?
+Context API is a way to share data between different components without passing props manually through every component.
+
+Imagine you have a website with a Navbar, Profile, Dashboard, and Settings component.
+
+All these components need access to the logged-in user's information.
+
+Without Context API, you might have to pass that information from the parent component to its children, then to their children, and so on. This is called Prop Drilling.
+
+Context API helps you avoid that.
+
+1. First, understand the problem: Prop Drilling
+Imagine this component structure:
+        App (Has user information)
+                   ↓ 
+        Dashboard (Receives user as a prop)
+                    ↓
+        Profile (Receives user as a prop)
+                    ↓
+        UserDetails(Finally uses the user information)
+
+Suppose only UserDetails needs the user's name.
+
+But App has to pass the user through Dashboard and Profile, even though those components don't need it.
+That's prop drilling!
+
+2. How Context API solves this
+Context API lets you create a shared place for data.
+
+Think of it like a common notice board:
+- App puts information on the notice board.
+- Navbar can read that information.
+- Profile can read that information.
+- Dashboard can read that information.
+
+They don't need to pass information through one another.
+
+    App (Provides shared data)
+                ↓
+        Context Provider 
+                ↓
+Navbar(reads data), Profile(reads data), Dashboard(reads data)
+
+3. Best practical example: Dark mode and Light mode
+Let's build a small example.
+
+Imagine you have a website with:
+- A Navbar containing a theme toggle button.
+- A page displaying some content.
+- Both components need to know whether the current theme is light or dark.
+
+When you click the button in the Navbar, the entire page should change its theme.
+
+We will use Context API to share the theme.
+Step 1: Create the Context
+App.jsx
+
+import { createContext, useContext, useState } from "react";
+
+// 1. Create a Context
+const ThemeContext = createContext();
+
+function App() {
+
+    // 2. Create state for the theme
+    const [theme, setTheme] = useState("light");
+
+    // 3. Function to change the theme
+    const toggleTheme = () => {
+        setTheme((currentTheme) =>
+            currentTheme === "light" ? "dark" : "light"
+        );
+    };
+
+    return (
+
+        // 4. Provide data to all child components
+        <ThemeContext.Provider value={{ theme, toggleTheme }}>
+
+            <div className={theme}>
+
+                <Navbar />
+
+                <MainContent />
+
+            </div>
+
+        </ThemeContext.Provider>
+    );
+}
+
+Let's understand the important parts.
+
+1. createContext()
+const ThemeContext = createContext();
+
+This creates a Context object.
+Think of it as creating a shared place where we can make data available to components.
+
+2. useState()
+const [theme, setTheme] = useState("light");
+This stores the current theme.
+Initially, the theme is "light".
+
+3. toggleTheme()
+const toggleTheme = () => {
+    setTheme((currentTheme) =>
+        currentTheme === "light" ? "dark" : "light"
+    );
+};
+This changes the theme:
+- If the current theme is light, change it to dark.
+- If the current theme is dark, change it to light.
+
+4. ThemeContext.Provider
+<ThemeContext.Provider value={{ theme, toggleTheme }}>
+This is the most important part!
+The Provider makes the data available to all components inside it.
+Here we are sharing two things:
+value={{
+    theme,
+    toggleTheme
+}}
+
+theme: The current theme.
+toggleTheme: The function that changes the theme.
+
+Step 2: Create the Navbar component:
+function Navbar() {
+
+    // Get data from Context
+    const { theme, toggleTheme } = useContext(ThemeContext);
+
+    return (
+        <nav>
+            <h2>My Website</h2>
+
+            <p>Current Theme: {theme}</p>
+
+            <button onClick={toggleTheme}>
+                Change Theme
+            </button>
+        </nav>
+    );
+}
+
+Understand this line:
+const { theme, toggleTheme } = useContext(ThemeContext);
+
+- useContext(ThemeContext) accesses the data provided by ThemeContext.Provider.
+- theme gives us the current theme.
+- toggleTheme gives us the function to change the theme.
+
+Notice something important: We did not pass theme or toggleTheme as props to Navbar.
+
+Navbar accessed them directly through Context.
+
+Step 3: Create the MainContent component
+function MainContent() {
+
+    // Access the same Context
+    const { theme } = useContext(ThemeContext);
+
+    return (
+        <main>
+            <h1>Welcome!</h1>
+
+            <p>Current Theme: {theme}</p>
+
+            <p>This content also knows the current theme.</p>
+        </main>
+    );
+}
+
+Here, MainContent also accesses the same Context.
+We don't need to pass the theme from App to MainContent manually.
+
+Step 4: Add CSS
+.light {
+    background-color: white;
+    color: black;
+    min-height: 100vh;
+}
+
+.dark {
+    background-color: #222;
+    color: white;
+    min-height: 100vh;
+}
+
+When you click the button:
+1. toggleTheme() updates the state in App.
+2. React updates the Context Provider's value.
+3. Components using useContext(ThemeContext) receive the updated value.
+4. The Navbar and MainContent re-render with the new theme.
+
+5. Three important things to remember
+Function	        What it does
+createContext()	    Creates a Context.
+Provider	        Shares data with components inside it.
+useContext()	    Reads the shared data from a Context.
+
+One important distinction: Context API does not automatically manage your state. In our example, useState manages the theme, while Context API shares the theme and its update function with other components.
+
+6. When should you use Context API?
+Some common examples:
+1. Authentication: Share logged-in user's information across components.
+
+2. Theme: Share dark mode or light mode across the application 
+
+3. Shopping Cart: Let Navbar, Cart, and Product components access cart information
+
+4. Language: Share the selected Language through the application
+
+Don't use Context for every single value. For simple data needed by only one or two nearby components, normal props are often easier.
+
+The most important thing to understand: useState stores and updates the data. Context API makes that data accessible to multiple components without prop drilling.
