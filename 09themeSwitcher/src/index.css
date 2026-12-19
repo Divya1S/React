@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* This tells Tailwind to apply dark: styles when an element or any of its parents has the dark class  */
