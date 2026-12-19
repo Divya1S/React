@@ -1,0 +1,43 @@
+localStorage in JavaScript:
+localStorage is a feature in JS that lets a website save data in the user's browser and keep it even after the page is refreshed or the browser is closed and reopened 
+
+Think of it as a small storage space inside your browser.
+For example, imagine you are building a React course-selling website. A user selects a dark theme, adds a course to their cart, or enters their name. You can use localStorage to remember certain information so it is still available when they return.
+
+1. Why do we need localStorage?
+Normally, JavaScript variables exist while the page is running.
+let username = "Divya";
+
+console.log(username);
+This works while your JavaScript application is running. But when you refresh the page, the variable is created again and its previous value is lost.
+
+localStorage solves this problem by storing data in the browser.
+localStorage.setItem("username", "Divya");
+
+Now the browser saves the value.
+Even when you refresh the page, you can retrieve it:
+
+const username = localStorage.getItem("username");
+
+console.log(username); // Divya
+
+How localStorage works:
+        Your JS app (saves and retrives info)
+                        ↑↓ 
+                setItem() and getItem()
+
+                Browser localStorage
+              (stores key-value pairs)
+                   username: Divya
+                   theme: dark 
+
+2. The five most important localStorage methods
+You should understand these five methods first.
+Method	            What it does
+setItem()	        Saves data
+getItem()	        Retrieves data
+removeItem()	    Removes one item
+clear()	            Removes all items for the website's storage area
+key()	            Gets the key at a particular index
+
+
